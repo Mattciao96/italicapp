@@ -9,6 +9,7 @@ import 'package:italicapp/data/italic_reference_repository.dart';
 import 'package:italicapp/models/observation.dart';
 import 'package:italicapp/models/identification_path.dart';
 import 'package:italicapp/models/character_review.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   test(
@@ -67,9 +68,7 @@ void main() {
       addTearDown(() => folder.delete(recursive: true));
       final raw =
           (jsonDecode(
-                    File(
-                      'assets/italic/italic_checklist.json',
-                    ).readAsStringSync(),
+                    italicAsset('assets/italic/italic_checklist.json'),
                   )['taxa']
                   as List)
               .cast<Map>()

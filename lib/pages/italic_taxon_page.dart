@@ -25,6 +25,10 @@ class ItalicTaxonPage extends StatelessWidget {
               ),
             ),
             if (taxon.italicId != null) Text('ITALIC ID ${taxon.italicId}'),
+            if (taxon.photo case final photo?) ...[
+              const SizedBox(height: 16),
+              TaxonPhoto(photo: photo),
+            ],
             const Divider(height: 32),
             if (taxon.description?.trim().isNotEmpty == true)
               block(context, 'Descrizione', taxon.description!),
@@ -119,5 +123,52 @@ class ItalicTaxonPage extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// Main photo from ITALIC; needs a connection, the rest of the page works offline.
+class TaxonPhoto extends StatelessWidget {
+  const TaxonPhoto({super.key, required this.photo});
+  final ItalicPhoto photo;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: AspectRatio(
+          aspectRatio: 4 / 3,
+          child: Image.network(
+            photo.url.toString(),
+            fit: BoxFit.cover,
+            semanticLabel: 'Foto del taxon',
+            loadingBuilder: (c, child, progress) => progress == null
+                ? child
+                : const Center(child: CircularProgressIndicator()),
+            errorBuilder: (c, error, stack) => ColoredBox(
+              color: Theme.of(c).colorScheme.surfaceContainerHighest,
+              child: const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'Foto disponibile con una connessione a internet.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      if (photo.credit.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            photo.credit,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+    ],
   );
 }

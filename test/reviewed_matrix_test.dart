@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idb_shim/idb_client_memory.dart';
@@ -13,29 +12,23 @@ import 'package:italicapp/pages/physcia_key_page.dart';
 import 'package:italicapp/services/physcia_review_engine.dart';
 import 'package:italicapp/services/character_dictionary.dart';
 import 'package:italicapp/services/reviewed_matrix.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   final dictionary = CharacterDictionary.fromMap(
-    jsonDecode(
-      File('assets/italic/character_dictionary_v3.json').readAsStringSync(),
-    ),
+    jsonDecode(italicAsset('assets/italic/character_dictionary_v3.json')),
   );
   late CharacterMatrix base;
   late MatrixTaxon row;
   setUpAll(() {
     final source =
-        jsonDecode(
-              File('assets/italic/italic_checklist.json').readAsStringSync(),
-            )
-            as Map;
+        jsonDecode(italicAsset('assets/italic/italic_checklist.json')) as Map;
     final taxa = (source['taxa'] as List)
         .cast<Map>()
         .map((t) => ItalicTaxon.fromMap(Map<String, dynamic>.from(t)))
         .toList();
     base = CharacterMatrix.fromMap(
-      jsonDecode(
-        File('assets/italic/character_matrix_v2.json').readAsStringSync(),
-      ),
+      jsonDecode(italicAsset('assets/italic/character_matrix_v2.json')),
       taxa,
     );
     row = base.taxa.firstWhere((r) => r.taxon.italicId == 1717);
@@ -513,7 +506,7 @@ void main() {
         find.textContaining('Revisioni locali non disponibili'),
         findsOneWidget,
       );
-      expect(find.text('1–20 di 3588 taxa'), findsOneWidget);
+      expect(find.text('1–20 di $taxaCount taxa'), findsOneWidget);
     },
   );
 }

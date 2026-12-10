@@ -19,6 +19,7 @@ dependencies:
   http: ^1.6.0
   share_plus: ^13.3.1
   crypto: ^3.0.8
+  archive: ^4.7.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -28,14 +29,12 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/Roboto_LICENSE.txt
-    - assets/italic/italic_checklist.json
-    - assets/italic/italic_genus_keys.json
+    # ITALIC offline bundle (https://italic.units.it/app/data/), adapted at run time
+    - assets/italic/italic-data.zip
+    # curated by the app
     - assets/italic/flavoparmelia_key.json
-    - assets/italic/character_matrix_v2.json
     - assets/italic/character_dictionary_v3.json
-    - assets/italic/api_traits_matrix_v2.json
     - assets/italic/physcia_reconstructed_key_v1.json
-    - assets/italic/general_reconstructed_key_v1.json
   fonts:
     - family: Roboto
       fonts:

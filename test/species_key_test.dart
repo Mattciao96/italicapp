@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +16,7 @@ import 'package:italicapp/models/observation.dart';
 import 'package:italicapp/pages/species_key_page.dart';
 import 'package:italicapp/services/italic_keymaker_client.dart';
 import 'package:italicapp/services/species_key_engine.dart';
+import 'support/italic_assets.dart';
 
 const uuid = 'dc7ee764-79a3-11ef-aabf-000c2978584b';
 const officialUrl =
@@ -30,35 +30,27 @@ void main() {
   late MatrixTaxon aipolia;
   setUpAll(() {
     final taxa =
-        (jsonDecode(
-                  File(
-                    'assets/italic/italic_checklist.json',
-                  ).readAsStringSync(),
-                )['taxa']
+        (jsonDecode(italicAsset('assets/italic/italic_checklist.json'))['taxa']
                 as List)
             .cast<Map>()
             .map((m) => ItalicTaxon.fromMap(Map<String, dynamic>.from(m)))
             .toList();
     matrix = CharacterMatrix.fromMap(
-      jsonDecode(
-        File('assets/italic/character_matrix_v2.json').readAsStringSync(),
-      ),
+      jsonDecode(italicAsset('assets/italic/character_matrix_v2.json')),
       taxa,
     );
     api = ApiTraitsMatrix.fromMap(
-      jsonDecode(
-        File('assets/italic/api_traits_matrix_v2.json').readAsStringSync(),
-      ),
+      jsonDecode(italicAsset('assets/italic/api_traits_matrix_v2.json')),
       taxa,
     );
     aipolia = matrix.taxa.singleWhere((r) => r.taxon.italicId == 1718);
   });
 
   test(
-    'All 3588 stay in the partition; missing values survive and genus is explicit',
+    'All $taxaCount stay in the partition; missing values survive and genus is explicit',
     () {
       final e = SpeciesKeyEngine(matrix, api: api);
-      expect(e.evaluate({}).uncertain.length, 3588);
+      expect(e.evaluate({}).uncertain.length, taxaCount);
       expect(e.next({}, e.evaluate({}))!.id, 'growthForm');
       for (final selections in <Map<String, String>>[
         {'growthForm': 'Fol'},
@@ -71,10 +63,10 @@ void main() {
           result.matching.length +
               result.uncertain.length +
               result.different.length,
-          selections.containsKey('_genus') ? 22 : 3588,
+          selections.containsKey('_genus') ? 22 : taxaCount,
         );
         if (selections.containsValue('unknown')) {
-          expect(result.possible.length, 3588);
+          expect(result.possible.length, taxaCount);
         }
       }
       expect(e.normalize({'_genus': 'Phys', 'bogus': 'x'}), isEmpty);

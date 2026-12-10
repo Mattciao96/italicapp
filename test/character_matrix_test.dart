@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idb_shim/idb_client_memory.dart';
@@ -8,6 +7,7 @@ import 'package:italicapp/data/character_matrix_repository.dart';
 import 'package:italicapp/data/italic_reference_repository.dart';
 import 'package:italicapp/pages/character_matrix_page.dart';
 import 'package:italicapp/theme/app_theme.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   late CharacterMatrix matrix;
@@ -15,28 +15,22 @@ void main() {
   late Map source;
   setUpAll(() {
     taxa =
-        (jsonDecode(
-                  File(
-                    'assets/italic/italic_checklist.json',
-                  ).readAsStringSync(),
-                )['taxa']
+        (jsonDecode(italicAsset('assets/italic/italic_checklist.json'))['taxa']
                 as List)
             .cast<Map>()
             .map((m) => ItalicTaxon.fromMap(Map<String, dynamic>.from(m)))
             .toList();
     source =
-        jsonDecode(
-              File('assets/italic/character_matrix_v2.json').readAsStringSync(),
-            )
+        jsonDecode(italicAsset('assets/italic/character_matrix_v2.json'))
             as Map;
     matrix = CharacterMatrix.fromMap(source, taxa);
   });
 
   test('Coverage, provenance and missing states remain distinct', () {
-    expect(matrix.taxa.length, 3588);
+    expect(matrix.taxa.length, taxaCount);
     expect(matrix.characters.length, 25);
     expect(matrix.staleCells, 0);
-    expect(matrix.availableCells, 24135);
+    expect(matrix.availableCells, matrixCells);
     final caperata = matrix.taxa.singleWhere((r) => r.taxon.italicId == 978);
     expect(caperata.cell('pilot_medulla_K').values, ['dirty_yellow']);
     expect(caperata.cell('pilot_medulla_K').review, 'needs_expert_review');
@@ -113,10 +107,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('1–20 di 3588 taxa'), findsOneWidget);
+      expect(find.text('1–20 di $taxaCount taxa'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('matrix-next')));
       await tester.pumpAndSettle();
-      expect(find.text('21–40 di 3588 taxa'), findsOneWidget);
+      expect(find.text('21–40 di $taxaCount taxa'), findsOneWidget);
       await tester.enterText(
         find.byKey(const ValueKey('matrix-search')),
         '978',
@@ -139,7 +133,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('matrix-clear-search')));
       await tester.pumpAndSettle();
-      expect(find.text('1–20 di 3588 taxa'), findsOneWidget);
+      expect(find.text('1–20 di $taxaCount taxa'), findsOneWidget);
       await tester.enterText(
         find.byKey(const ValueKey('matrix-search')),
         'taxon inesistente',
@@ -219,7 +213,7 @@ void main() {
     );
     await tester.tap(find.text('Riprova'));
     await tester.pumpAndSettle();
-    expect(find.text('1–20 di 3588 taxa'), findsOneWidget);
+    expect(find.text('1–20 di $taxaCount taxa'), findsOneWidget);
   });
 }
 

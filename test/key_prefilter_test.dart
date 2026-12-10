@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:italicapp/data/character_matrix_repository.dart';
@@ -11,28 +10,24 @@ import 'package:italicapp/data/observation_repository.dart';
 import 'package:italicapp/pages/reconstructed_key_page.dart';
 import 'package:italicapp/services/key_prefilter.dart';
 import 'package:italicapp/services/reconstructed_key.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   late ReconstructedKey key;
   late CharacterMatrix matrix;
   setUpAll(() {
     final reference =
-        (jsonDecode(
-                  File(
-                    'assets/italic/italic_checklist.json',
-                  ).readAsStringSync(),
-                )['taxa']
+        (jsonDecode(italicAsset('assets/italic/italic_checklist.json'))['taxa']
                 as List)
             .cast<Map>()
             .map((r) => ItalicTaxon.fromMap(Map<String, dynamic>.from(r)))
             .toList();
     key = ReconstructedKey.fromMap(
-      jsonDecode(File(ReconstructedKey.generalAsset).readAsStringSync()) as Map,
+      jsonDecode(italicAsset(ReconstructedKey.generalAsset)) as Map,
       reference,
     );
     matrix = CharacterMatrix.fromMap(
-      jsonDecode(File(CharacterMatrixRepository.asset).readAsStringSync())
-          as Map,
+      jsonDecode(italicAsset(CharacterMatrixRepository.asset)) as Map,
       reference,
     );
   });

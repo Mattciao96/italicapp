@@ -162,7 +162,8 @@ class ApiTraitsMatrix {
       final retrieved = source['retrievedAt'] as String;
       if (url != 'https://italic.units.it/api/v2/traits-pa/$id' ||
           DateTime.tryParse(retrieved) == null ||
-          source['httpStatus'] != 200) {
+          // one HTTP call per taxon, or the ITALIC offline bundle (same data)
+          (source['httpStatus'] != 200 && source['bundle'] is! String)) {
         throw const FormatException('API provenance mismatch');
       }
       final conflicts = <ApiTraitConflict>[];
