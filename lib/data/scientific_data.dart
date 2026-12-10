@@ -84,8 +84,10 @@ class ScientificData {
     await tx.completed;
   }
 
-  static Future<Uint8List> _bundledZip() async =>
-      (await rootBundle.load(bundleAsset)).buffer.asUint8List();
+  static Future<Uint8List>? _bundled;
+  static Future<Uint8List> _bundledZip() => _bundled ??= rootBundle
+      .load(bundleAsset)
+      .then((data) => data.buffer.asUint8List());
 
   static Future<Map<String, String>> _decode(Uint8List zip) =>
       compute(ItalicBundle.adapt, zip, debugLabel: 'ITALIC bundle');
@@ -157,6 +159,7 @@ class ScientificData {
     _db = null;
     _initializing = null;
     _editions.clear();
+    _bundled = null;
     currentRevision = bundledRevision;
     currentVersion = bundledVersion;
   }
