@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../theme/app_theme.dart';
 import '../widgets/offline_card.dart';
 import '../widgets/data_updates_card.dart';
+import '../widgets/offline_photos_card.dart';
 import '../widgets/iphone_install_card.dart';
 import '../app_store.dart';
 import 'observation_export_page.dart';
@@ -45,6 +46,8 @@ class SettingsPage extends StatelessWidget {
       const OfflineCard(),
       const SizedBox(height: 14),
       const DataUpdatesCard(),
+      const SizedBox(height: 14),
+      const OfflinePhotosCard(),
       if (kIsWeb) ...[
         const SizedBox(height: 14),
         IphoneInstallCard(address: Uri.base),

@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../data/italic_reference_repository.dart';
+import '../data/photo_store.dart';
 import '../models/ecological_scale.dart';
 import '../widgets/official_key_link.dart';
 
@@ -27,7 +29,7 @@ class ItalicTaxonPage extends StatelessWidget {
             if (taxon.italicId != null) Text('ITALIC ID ${taxon.italicId}'),
             if (taxon.photo case final photo?) ...[
               const SizedBox(height: 16),
-              TaxonPhoto(photo: photo),
+              TaxonPhoto(photo: photo, taxonId: taxon.italicId),
             ],
             const Divider(height: 32),
             if (taxon.description?.trim().isNotEmpty == true)
@@ -126,10 +128,33 @@ class ItalicTaxonPage extends StatelessWidget {
   );
 }
 
-/// Main photo from ITALIC; needs a connection, the rest of the page works offline.
-class TaxonPhoto extends StatelessWidget {
-  const TaxonPhoto({super.key, required this.photo});
+/// Main photo from ITALIC: the offline copy if the photos were downloaded,
+/// otherwise the online one.
+class TaxonPhoto extends StatefulWidget {
+  const TaxonPhoto({super.key, required this.photo, this.taxonId});
   final ItalicPhoto photo;
+  final int? taxonId;
+  @override
+  State<TaxonPhoto> createState() => _TaxonPhotoState();
+}
+
+class _TaxonPhotoState extends State<TaxonPhoto> {
+  late final Future<Uint8List?> offline = widget.taxonId == null
+      ? Future.value(null)
+      : PhotoStore.photo(widget.taxonId!);
+
+  Widget missing(BuildContext c) => ColoredBox(
+    color: Theme.of(c).colorScheme.surfaceContainerHighest,
+    child: const Center(
+      child: Padding(
+        padding: EdgeInsets.all(16),
+        child: Text(
+          'Foto non disponibile senza connessione. Per averla sul campo scarica le foto in Impostazioni → Foto offline.',
+          textAlign: TextAlign.center,
+        ),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => Column(
@@ -139,33 +164,38 @@ class TaxonPhoto extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: AspectRatio(
           aspectRatio: 4 / 3,
-          child: Image.network(
-            photo.url.toString(),
-            fit: BoxFit.cover,
-            semanticLabel: 'Foto del taxon',
-            loadingBuilder: (c, child, progress) => progress == null
-                ? child
-                : const Center(child: CircularProgressIndicator()),
-            errorBuilder: (c, error, stack) => ColoredBox(
-              color: Theme.of(c).colorScheme.surfaceContainerHighest,
-              child: const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text(
-                    'Foto disponibile con una connessione a internet.',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-            ),
+          child: FutureBuilder<Uint8List?>(
+            future: offline,
+            builder: (c, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const SizedBox.shrink();
+              }
+              if (snapshot.data case final bytes?) {
+                return Image.memory(
+                  bytes,
+                  fit: BoxFit.cover,
+                  semanticLabel: 'Foto del taxon',
+                  errorBuilder: (c, error, stack) => missing(c),
+                );
+              }
+              return Image.network(
+                widget.photo.url.toString(),
+                fit: BoxFit.cover,
+                semanticLabel: 'Foto del taxon',
+                loadingBuilder: (c, child, progress) => progress == null
+                    ? child
+                    : const Center(child: CircularProgressIndicator()),
+                errorBuilder: (c, error, stack) => missing(c),
+              );
+            },
           ),
         ),
       ),
-      if (photo.credit.isNotEmpty)
+      if (widget.photo.credit.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(
-            photo.credit,
+            widget.photo.credit,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
