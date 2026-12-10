@@ -14,8 +14,8 @@ import 'observation_database.dart';
 class ScientificData {
   /// Edition of `assets/italic/italic-data.zip` (its taxa.json `revision`).
   /// Stored editions keep the zip as base64 text (about 4 MB each).
-  static const bundledRevision = 2026121002;
-  static const bundledVersion = 'Dati inclusi · ITALIC 2026.2';
+  static const bundledRevision = 2026121003;
+  static const bundledVersion = 'Dati inclusi · ITALIC 2026.3';
 
   /// Edition of the JSON files shipped up to app build 19 (saved paths without revision).
   static const legacyRevision = 2026110301;
