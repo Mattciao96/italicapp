@@ -68,3 +68,6 @@ android/.kotlin/
 *.xcarchive/
 *.mobileprovision
 *.p12
+
+# written by test/field_update_test.dart
+reports/test-field-export.xlsx
