@@ -27,9 +27,8 @@ env:
 
 jobs:
   build:
-    # macOS 26 (Apple Silicon, Xcode 26.3). On 10 December 2026 the macos-15 and
-    # macos-15-intel queues gave no runner for 15 minutes; if this one stalls, try another.
-    runs-on: macos-26
+    # Intel: starts within seconds; the free arm64 (macos-15) queue can wait 10+ minutes.
+    runs-on: macos-15-intel
     timeout-minutes: 25
     env:
       # The current AVFoundation video plugin requires Swift 6.2 / Xcode 26.
