@@ -27,9 +27,8 @@ env:
 
 jobs:
   build:
-    # Apple Silicon: about twice as fast as macos-15-intel for the Xcode build.
-    # If the arm64 queue stalls again, switch back to macos-15-intel.
-    runs-on: macos-15
+    # Intel: starts within seconds; the free arm64 (macos-15) queue can wait 10+ minutes.
+    runs-on: macos-15-intel
     timeout-minutes: 25
     env:
       # The current AVFoundation video plugin requires Swift 6.2 / Xcode 26.
