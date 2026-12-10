@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idb_shim/idb_client_memory.dart';
@@ -11,6 +10,7 @@ import 'package:italicapp/data/original_key_repository.dart';
 import 'package:italicapp/pages/original_key_page.dart';
 import 'package:italicapp/widgets/official_key_link.dart';
 import 'package:italicapp/data/italic_reference_repository.dart';
+import 'support/italic_assets.dart';
 
 Map<String, dynamic> fixture({bool missing = false}) => {
   'id': 1566,
@@ -68,13 +68,11 @@ void main() {
     'The bundled catalogue routes to the exact original key, including shared family keys',
     () {
       final data = OriginalKeyArchive.fromMap(
-        jsonDecode(File(OriginalKeyArchive.asset).readAsStringSync()) as Map,
+        jsonDecode(italicAsset(OriginalKeyArchive.asset)) as Map,
       );
       final catalogue =
           (jsonDecode(
-                    File(
-                      'assets/italic/italic_genus_keys.json',
-                    ).readAsStringSync(),
+                    italicAsset('assets/italic/italic_genus_keys.json'),
                   )['keys']
                   as List)
               .cast<Map>()
@@ -84,9 +82,7 @@ void main() {
       final ids = catalogue.map(OriginalKeyArchive.keyId).toSet();
       final published =
           jsonDecode(
-                File(
-                  'assets/italic/original_key_catalog_v1.json',
-                ).readAsStringSync(),
+                italicAsset('assets/italic/original_key_catalog_v1.json'),
               )['keys']
               as List;
       expect(
@@ -94,7 +90,10 @@ void main() {
         {...ids, ...published.map((e) => e['id'] as int)},
       );
       expect(published.where((e) => e['category'] == 'local').length, 4);
-      expect(published.where((e) => e['category'] == 'italy').length, 149);
+      expect(
+        published.where((e) => e['category'] == 'italy').length,
+        originalKeyCount('italy'),
+      );
       for (final item in published) {
         expect(data.keys.containsKey(item['id']), isTrue, reason: item['name']);
       }

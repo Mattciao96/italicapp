@@ -24,6 +24,7 @@ import 'package:italicapp/services/reconstructed_key.dart';
 import 'package:italicapp/widgets/map_tools.dart';
 import 'findings_navigation_test.dart' show Tiles;
 import 'plots_test.dart' as fixtures;
+import 'support/italic_assets.dart';
 
 final stamp = DateTime(2026, 11, 5);
 const reference = [
@@ -92,6 +93,7 @@ class FailingNames extends ObservationRepository {
 }
 
 void main() {
+  setUpAll(preloadItalicData);
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'Copy plot list merges manual and photo species by taxon ID without overwriting target data',
@@ -545,9 +547,7 @@ void main() {
       phone(t);
       final taxa =
           (jsonDecode(
-                    File(
-                      'assets/italic/italic_checklist.json',
-                    ).readAsStringSync(),
+                    italicAsset('assets/italic/italic_checklist.json'),
                   )['taxa']
                   as List)
               .map(
@@ -555,7 +555,7 @@ void main() {
               )
               .toList();
       final key = ReconstructedKey.fromMap(
-        jsonDecode(File(ReconstructedKey.asset).readAsStringSync()) as Map,
+        jsonDecode(italicAsset(ReconstructedKey.asset)) as Map,
         taxa,
       );
       final steps = key.pathsFor(1718).first;

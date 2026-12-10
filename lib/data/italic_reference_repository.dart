@@ -2,6 +2,33 @@ import 'dart:convert';
 import 'scientific_data.dart';
 import 'revision_cache.dart';
 
+/// Main photo of a taxon (WebP published by ITALIC, about 30 KB).
+class ItalicPhoto {
+  const ItalicPhoto({required this.url, this.author, this.owner, this.licence});
+  final Uri url;
+  final String? author, owner, licence;
+
+  static ItalicPhoto? fromMap(Object? raw) {
+    if (raw is! Map) return null;
+    final url = Uri.tryParse(raw['url']?.toString() ?? '');
+    if (url == null || url.scheme != 'https' || url.host != 'italic.units.it') {
+      return null;
+    }
+    return ItalicPhoto(
+      url: url,
+      author: raw['author']?.toString(),
+      owner: raw['owner']?.toString(),
+      licence: raw['licence']?.toString(),
+    );
+  }
+
+  String get credit => [
+    if (author?.isNotEmpty == true) '© $author',
+    if (owner?.isNotEmpty == true && owner != author) owner!,
+    if (licence?.isNotEmpty == true) licence!,
+  ].join(' · ');
+}
+
 class ItalicTaxon {
   const ItalicTaxon({
     required this.scientificName,
@@ -20,6 +47,7 @@ class ItalicTaxon {
     this.sourceUrl,
     this.ecologyCodes = const {},
     this.ecologicalTraits = const {},
+    this.photo,
   });
 
   final String scientificName;
@@ -38,6 +66,7 @@ class ItalicTaxon {
   final Map<String, dynamic> ecologicalScales;
   final Map<String, String> ecologyCodes;
   final Map<String, String> ecologicalTraits;
+  final ItalicPhoto? photo;
 
   factory ItalicTaxon.fromMap(Map<String, dynamic> m) => ItalicTaxon(
     scientificName: m['scientificName']?.toString() ?? '',
@@ -64,6 +93,7 @@ class ItalicTaxon {
     ecologicalTraits: (m['ecologicalTraits'] as Map? ?? const {}).map(
       (k, v) => MapEntry(k.toString(), v.toString()),
     ),
+    photo: ItalicPhoto.fromMap(m['image']),
   );
 }
 

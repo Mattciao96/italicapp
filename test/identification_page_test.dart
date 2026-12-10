@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idb_shim/idb_client_memory.dart';
@@ -12,15 +11,15 @@ import 'package:italicapp/models/observation.dart';
 import 'package:italicapp/pages/identification_page.dart';
 import 'package:italicapp/services/identification_engine.dart';
 import 'package:italicapp/theme/app_theme.dart';
+import 'support/italic_assets.dart';
 
 void main() {
+  setUpAll(preloadItalicData);
   final key = IdentificationKey.fromMap(
-    jsonDecode(File('assets/italic/flavoparmelia_key.json').readAsStringSync()),
+    jsonDecode(italicAsset('assets/italic/flavoparmelia_key.json')),
   );
   final taxa =
-      (jsonDecode(
-                File('assets/italic/italic_checklist.json').readAsStringSync(),
-              )['taxa']
+      (jsonDecode(italicAsset('assets/italic/italic_checklist.json'))['taxa']
               as List)
           .where((t) => [978, 979].contains(t['italicId']))
           .map((t) => ItalicTaxon.fromMap(Map<String, dynamic>.from(t)))
@@ -400,7 +399,10 @@ void main() {
       expect(find.text('1 voce del catalogo'), findsOneWidget);
       await tester.tap(find.text('Licheni d’Italia'));
       await tester.pumpAndSettle();
-      expect(find.text('149 voci del catalogo'), findsOneWidget);
+      expect(
+        find.text('${originalKeyCount('italy')} voci del catalogo'),
+        findsOneWidget,
+      );
       expect(
         tester
             .widget<TextField>(find.byKey(const ValueKey('genus-key-search')))

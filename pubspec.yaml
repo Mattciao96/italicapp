@@ -39,20 +39,14 @@ flutter:
     - assets/video/welcome-guide.mp4
     - assets/branding/italic-go.webp
     - assets/branding/lichen-intro-v2.webp
-    - assets/italic/italic_checklist.json
-    - assets/italic/italic_genus_keys.json
     - assets/legal/mit.txt
     - assets/legal/third_party.txt
-    - assets/italic/original_key_catalog_v1.json
-    - assets/italic/original_keys_v1.json
+    # ITALIC offline bundle (https://italic.units.it/app/data/), adapted at run time
+    - assets/italic/italic-data.zip
+    # curated by the app
     - assets/italic/flavoparmelia_key.json
-    - assets/italic/character_matrix_v2.json
     - assets/italic/character_dictionary_v3.json
-    - assets/italic/api_traits_matrix_v2.json
     - assets/italic/physcia_reconstructed_key_v1.json
-    - assets/italic/general_reconstructed_key_v1.json
-    - assets/italic/species_photos_v1.json
-    - assets/italic/photo_atlas_v1.json
     - assets/geography/italian_regions_2026.json
     - assets/medals/cesi.png
     - assets/medals/anzi.png

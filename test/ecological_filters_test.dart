@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:italicapp/pages/italic_page.dart';
 import 'package:italicapp/theme/app_theme.dart';
 import 'package:italicapp/widgets/ecological_filters.dart';
+import 'package:italicapp/data/scientific_data.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   testWidgets('Le classi selezionate si possono azzerare, incluso lo zero', (
@@ -98,11 +100,12 @@ void main() {
           home: const Scaffold(body: ItalicPage()),
         ),
       );
-      await rootBundle.loadString('assets/italic/italic_checklist.json');
+      // first load unzips and adapts the bundled ITALIC data in an isolate
+      await ScientificData.loadString('assets/italic/italic_checklist.json');
       await Future<void>.delayed(Duration.zero);
     });
     await tester.pumpAndSettle();
-    expect(find.text('3588 taxa'), findsOneWidget);
+    expect(find.text('$taxaCount taxa'), findsOneWidget);
     await tester.tap(find.text('Filtri ecologici'));
     await tester.pumpAndSettle();
     final acidity = find.byKey(const ValueKey('scale-pH of the substrata-all'));
@@ -116,8 +119,13 @@ void main() {
       400,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.textContaining('1199 taxa trovati'), findsOneWidget);
-    expect(find.textContaining('3588 taxa trovati'), findsNothing);
+    expect(
+      find.textContaining(
+        '${taxaWithScale('pH of the substrata', 1)} taxa trovati',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('$taxaCount taxa trovati'), findsNothing);
     final mode = find.byKey(const ValueKey('compatibility-mode'));
     await tester.scrollUntilVisible(
       mode,
@@ -131,7 +139,7 @@ void main() {
       400,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.textContaining('3588 taxa trovati'), findsOneWidget);
+    expect(find.textContaining('$taxaCount taxa trovati'), findsOneWidget);
     final evidence = find
         .textContaining('Riscontro sui dati valutabili: 100/100')
         .first;

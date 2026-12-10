@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,19 +10,17 @@ import 'package:italicapp/models/identification_path.dart';
 import 'package:italicapp/models/observation.dart';
 import 'package:italicapp/pages/reconstructed_key_page.dart';
 import 'package:italicapp/services/reconstructed_key.dart';
+import 'support/italic_assets.dart';
 
 void main() {
+  setUpAll(preloadItalicData);
   late Map raw;
   late ReconstructedKey key;
   late List<ItalicTaxon> reference;
   setUpAll(() {
-    raw = jsonDecode(File(ReconstructedKey.asset).readAsStringSync()) as Map;
+    raw = jsonDecode(italicAsset(ReconstructedKey.asset)) as Map;
     reference =
-        (jsonDecode(
-                  File(
-                    'assets/italic/italic_checklist.json',
-                  ).readAsStringSync(),
-                )['taxa']
+        (jsonDecode(italicAsset('assets/italic/italic_checklist.json'))['taxa']
                 as List)
             .cast<Map>()
             .map((r) => ItalicTaxon.fromMap(Map<String, dynamic>.from(r)))

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:italicapp/pages/about_page.dart';
 import 'package:italicapp/data/identification_repository.dart';
 import 'package:italicapp/data/original_key_repository.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +32,10 @@ void main() {
     final entries = await PublishedKeyCatalog.load();
     final archive = await OriginalKeyArchive.load();
     expect(entries.where((e) => e.$1 == 'local').length, 4);
-    expect(entries.where((e) => e.$1 == 'italy').length, 149);
+    expect(
+      entries.where((e) => e.$1 == 'italy').length,
+      originalKeyCount('italy'),
+    );
     for (final item in entries) {
       final key = archive.forEntry(item.$2);
       expect(key, isNotNull, reason: item.$2.name);

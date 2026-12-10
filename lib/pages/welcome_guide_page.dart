@@ -354,7 +354,7 @@ class _GuideExerciseState extends State<_GuideExercise>
               )
             else
               const Text(
-                '3.406 foto · 183,6 MB\nScaricale con il Wi-Fi prima di uscire sul campo.',
+                '3.414 foto · circa 50 MB\nScaricale con il Wi-Fi prima di uscire sul campo.',
               ),
           ],
         ),

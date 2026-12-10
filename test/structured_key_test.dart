@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +14,7 @@ import 'package:italicapp/pages/character_matrix_page.dart';
 import 'package:italicapp/pages/structured_key_page.dart';
 import 'package:italicapp/services/structured_key_engine.dart';
 import 'package:italicapp/theme/app_theme.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   final engine = StructuredKey();
@@ -28,19 +28,13 @@ void main() {
   late CharacterMatrix small;
   setUpAll(() {
     final taxa =
-        (jsonDecode(
-                  File(
-                    'assets/italic/italic_checklist.json',
-                  ).readAsStringSync(),
-                )['taxa']
+        (jsonDecode(italicAsset('assets/italic/italic_checklist.json'))['taxa']
                 as List)
             .cast<Map>()
             .map((m) => ItalicTaxon.fromMap(Map<String, dynamic>.from(m)))
             .toList();
     fullMatrix = CharacterMatrix.fromMap(
-      jsonDecode(
-        File('assets/italic/character_matrix_v2.json').readAsStringSync(),
-      ),
+      jsonDecode(italicAsset('assets/italic/character_matrix_v2.json')),
       taxa,
     );
     small = CharacterMatrix(fullMatrix.characters, [
@@ -78,7 +72,7 @@ void main() {
       result.matching.length +
           result.uncertain.length +
           result.different.length,
-      3588,
+      taxaCount,
     );
     expect(
       result.matching.every(

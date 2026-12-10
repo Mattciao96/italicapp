@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:italicapp/data/italic_api_traits_repository.dart';
 import 'package:italicapp/data/italic_reference_repository.dart';
 import 'package:italicapp/pages/italic_api_traits_page.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   late Map source;
@@ -12,17 +12,10 @@ void main() {
   late ApiTraitsMatrix matrix;
   setUpAll(() {
     final raw =
-        jsonDecode(
-              File('assets/italic/api_traits_matrix_v2.json').readAsStringSync(),
-            )
-            as Map;
+        jsonDecode(italicAsset('reports/italic_api_traits/matrix.json')) as Map;
     // Fixed local response snapshots keep these tests independent of download size.
     final checklist =
-        (jsonDecode(
-                  File(
-                    'assets/italic/italic_checklist.json',
-                  ).readAsStringSync(),
-                )['taxa']
+        (jsonDecode(italicAsset('assets/italic/italic_checklist.json'))['taxa']
                 as List)
             .cast<Map>();
     final ids = {1, 3323, 978, 1581, 1717, 1718, 1719, 2594};
@@ -130,19 +123,16 @@ void main() {
     () {
       final allReference =
           (jsonDecode(
-                    File(
-                      'assets/italic/italic_checklist.json',
-                    ).readAsStringSync(),
+                    italicAsset('assets/italic/italic_checklist.json'),
                   )['taxa']
                   as List)
               .cast<Map>()
               .map((r) => ItalicTaxon.fromMap(Map<String, dynamic>.from(r)))
               .toList();
       final allSource =
-          jsonDecode(File(ItalicApiTraitsRepository.asset).readAsStringSync())
-              as Map;
+          jsonDecode(italicAsset(ItalicApiTraitsRepository.asset)) as Map;
       final all = ApiTraitsMatrix.fromMap(allSource, allReference);
-      expect(all.taxa.length, 3588);
+      expect(all.taxa.length, taxaCount);
       expect(all.characters.length, 31);
       expect(allSource['errors'], isEmpty);
       final missing = (allSource['taxa'] as List).fold<int>(
@@ -150,9 +140,15 @@ void main() {
         (sum, row) =>
             sum + (row['cells'] as Map).values.where((v) => v == null).length,
       );
-      expect(all.recordedCells + missing, 3588 * 31);
-      expect(all.sorediaIndications, 516);
-      expect(all.isidiaIndications, 130);
+      expect(all.recordedCells + missing, taxaCount * 31);
+      expect(
+        all.sorediaIndications,
+        reproductionIndications('reproduction_soredia_or_similar'),
+      );
+      expect(
+        all.isidiaIndications,
+        reproductionIndications('reproduction_isidia_or_similar'),
+      );
       final emptyRows = all.taxa.where(
         (r) => r.values.values.every((v) => v == null),
       );

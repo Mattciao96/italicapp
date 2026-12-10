@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idb_shim/idb_client_memory.dart';
@@ -9,15 +8,14 @@ import 'package:italicapp/data/observation_repository.dart';
 import 'package:italicapp/models/identification_path.dart';
 import 'package:italicapp/models/observation.dart';
 import 'package:italicapp/services/identification_engine.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   final key = IdentificationKey.fromMap(
-    jsonDecode(File('assets/italic/flavoparmelia_key.json').readAsStringSync()),
+    jsonDecode(italicAsset('assets/italic/flavoparmelia_key.json')),
   );
   final taxa =
-      (jsonDecode(
-                File('assets/italic/italic_checklist.json').readAsStringSync(),
-              )['taxa']
+      (jsonDecode(italicAsset('assets/italic/italic_checklist.json'))['taxa']
               as List)
           .map((t) => ItalicTaxon.fromMap(Map<String, dynamic>.from(t)))
           .toList();
@@ -183,7 +181,7 @@ void main() {
     'I 509 collegamenti sono ufficiali e i generi con più chiavi sono conservati',
     () {
       final data = jsonDecode(
-        File('assets/italic/italic_genus_keys.json').readAsStringSync(),
+        italicAsset('assets/italic/italic_genus_keys.json'),
       );
       final entries = (data['keys'] as List)
           .map((r) => GenusKey.fromMap(r))

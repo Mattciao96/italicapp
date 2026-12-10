@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:italicapp/data/italic_reference_repository.dart';
 import 'package:italicapp/pages/reconstructed_key_page.dart';
 import 'package:italicapp/services/reconstructed_key.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   testWidgets(
@@ -16,17 +16,14 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final reference =
           (jsonDecode(
-                    File(
-                      'assets/italic/italic_checklist.json',
-                    ).readAsStringSync(),
+                    italicAsset('assets/italic/italic_checklist.json'),
                   )['taxa']
                   as List)
               .cast<Map>()
               .map((m) => ItalicTaxon.fromMap(Map<String, dynamic>.from(m)))
               .toList();
       final key = ReconstructedKey.fromMap(
-        jsonDecode(File(ReconstructedKey.generalAsset).readAsStringSync())
-            as Map,
+        jsonDecode(italicAsset(ReconstructedKey.generalAsset)) as Map,
         reference,
       ).forGenus('Physcia');
       await tester.pumpWidget(

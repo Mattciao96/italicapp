@@ -11,6 +11,7 @@ import 'package:italicapp/pages/identification_page.dart';
 import 'package:italicapp/pages/original_key_page.dart';
 import 'package:italicapp/theme/app_theme.dart';
 import 'original_keys_test.dart' as sample;
+import 'support/italic_assets.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +19,7 @@ void main() {
   late String longest;
   setUpAll(() async {
     bundled = OriginalKeyArchive.fromMap(
-      jsonDecode(File(OriginalKeyArchive.asset).readAsStringSync()) as Map,
+      jsonDecode(italicAsset(OriginalKeyArchive.asset)) as Map,
     );
     final labels =
         bundled.keys.values

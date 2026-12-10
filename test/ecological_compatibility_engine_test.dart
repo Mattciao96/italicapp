@@ -3,7 +3,7 @@ import 'package:italicapp/data/italic_reference_repository.dart';
 import 'package:italicapp/services/ecological_compatibility_engine.dart';
 import 'package:italicapp/models/ecological_scale.dart';
 import 'dart:convert';
-import 'package:flutter/services.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -294,14 +294,9 @@ void main() {
     'Dataset reale: tutti i sei criteri e le descrizioni sono disponibili per ID 1',
     () async {
       final data =
-          jsonDecode(
-                await rootBundle.loadString(
-                  'assets/italic/italic_checklist.json',
-                ),
-              )
-              as Map;
+          jsonDecode(italicAsset('assets/italic/italic_checklist.json')) as Map;
       final taxa = (data['taxa'] as List).cast<Map>();
-      expect(taxa.length, 3588);
+      expect(taxa.length, taxaCount);
       final taxon = ItalicTaxon.fromMap(
         Map<String, dynamic>.from(taxa.singleWhere((t) => t['italicId'] == 1)),
       );

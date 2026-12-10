@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/services.dart';
 import 'scientific_data.dart';
 import 'italic_reference_repository.dart';
 import '../services/identification_engine.dart';
@@ -18,7 +17,7 @@ class PublishedKeyCatalog {
   static Future<List<(String, OfficialKeyEntry)>> load() async {
     final data =
         jsonDecode(
-              await rootBundle.loadString(
+              await ScientificData.loadString(
                 'assets/italic/original_key_catalog_v1.json',
               ),
             )

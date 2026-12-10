@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:italicapp/data/italic_bundle.dart';
 import 'package:italicapp/services/character_dictionary.dart';
 
 // Runs the same search engine as the app; writes proposals, never user reviews.
@@ -15,9 +16,11 @@ void main() {
   );
   final snapshot =
       jsonDecode(
-            File(
-              '${root.path}/assets/italic/italic_checklist.json',
-            ).readAsStringSync(),
+            ItalicBundle.adapt(
+              File(
+                '${root.path}/assets/italic/italic-data.zip',
+              ).readAsBytesSync(),
+            )[ItalicBundle.checklistPath]!,
           )
           as Map;
   final taxa = (snapshot['taxa'] as List)

@@ -1,6 +1,7 @@
 """Package a real iPhoneOS Runner.app; reject APKs and simulator binaries."""
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path
 import plistlib
@@ -8,7 +9,7 @@ import struct
 import zipfile
 
 
-def package(app, destination, version, build, original_keys=None):
+def package(app, destination, version, build, data_zip=None):
     app, destination = Path(app), Path(destination)
     if not app.is_dir() or app.suffix != '.app':
         raise ValueError('Serve un bundle iPhoneOS .app compilato da Xcode.')
@@ -35,35 +36,13 @@ def package(app, destination, version, build, original_keys=None):
     if not ios:
         raise ValueError('Il programma non è destinato a un iPhone fisico.')
     assets = app / 'Frameworks/App.framework/flutter_assets'
-    catalogue = json.loads((assets / 'assets/italic/species_photos_v1.json').read_text())
-    atlas_path = assets / 'assets/italic/photo_atlas_v1.json'
-    if atlas_path.is_file():
-        atlas = json.loads(atlas_path.read_text(encoding='utf-8'))
-        names = {Path(photo['asset']).name for photo in catalogue['photos']}
-        if (atlas['schemaVersion'] != 1 or names != atlas['photos'].keys()
-                or (assets / 'assets/photos').exists()):
-            raise ValueError('Indice fotografico separato non valido.')
-        photo_report = {'photoAtlasEntries': len(names), 'photoAtlasBytes': atlas['bytes']}
-    else:
-        for photo in catalogue['photos']:
-            path = Path(photo['asset'])
-            if path.is_absolute() or '..' in path.parts:
-                raise ValueError('Percorso fotografico non valido.')
-            if hashlib.sha256((assets / path).read_bytes()).hexdigest() != photo['sha256']:
-                raise ValueError('Foto offline incompleta: ' + str(photo['italicId']))
-        photo_report = {'photoChecksumsVerified': len(catalogue['photos'])}
-    key_report = {}
-    if original_keys is not None:
-        expected = Path(original_keys).read_bytes()
-        actual = (assets / 'assets/italic/original_keys_v1.json').read_bytes()
-        if actual != expected:
-            raise ValueError('Le chiavi originali offline non corrispondono alla versione compilata.')
-        keys = json.loads(actual)['keys']
-        key_report = {
-            'originalKeysSha256': hashlib.sha256(actual).hexdigest(),
-            'originalKeysAvailable': sum(k['status'] == 'available' for k in keys),
-            'originalKeysBytes': len(actual),
-        }
+    # The ITALIC data bundle (checklist, keys, characters); photos are downloaded in the app.
+    bundled = (assets / 'assets/italic/italic-data.zip').read_bytes()
+    if not zipfile.is_zipfile(io.BytesIO(bundled)) or (
+            data_zip is not None and Path(data_zip).read_bytes() != bundled):
+        raise ValueError('Il pacchetto dati ITALIC non corrisponde alla versione compilata.')
+    data_report = {'italicDataSha256': hashlib.sha256(bundled).hexdigest(),
+                   'italicDataBytes': len(bundled)}
     destination.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for path in sorted(app.rglob('*')):
@@ -74,8 +53,8 @@ def package(app, destination, version, build, original_keys=None):
     digest = hashlib.sha256(destination.read_bytes()).hexdigest()
     report = {'version': version, 'build': str(build), 'bundleIdentifier': info['CFBundleIdentifier'],
               'platform': 'iPhoneOS', 'architecture': 'arm64', 'signedForInstallation': False,
-              **photo_report, 'sha256': digest,
-              'bytes': destination.stat().st_size, **key_report,
+              'sha256': digest,
+              'bytes': destination.stat().st_size, **data_report,
               'installation': 'Requires signing/provisioning, for example through a compatible sideloading tool.'}
     destination.with_suffix('.ipa.json').write_text(json.dumps(report, indent=2) + '\n')
     destination.with_suffix('.ipa.sha256').write_text(digest + '  ' + destination.name + '\n')
@@ -89,6 +68,6 @@ if __name__ == '__main__':
     parser.add_argument('destination', type=Path)
     parser.add_argument('--version', required=True)
     parser.add_argument('--build', required=True)
-    parser.add_argument('--original-keys', type=Path)
+    parser.add_argument('--data-zip', type=Path)
     args = parser.parse_args()
-    package(args.app, args.destination, args.version, args.build, args.original_keys)
+    package(args.app, args.destination, args.version, args.build, args.data_zip)

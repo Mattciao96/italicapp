@@ -16,19 +16,12 @@ def prepare(root: Path):
              'canvaskit/canvaskit.js', 'canvaskit/canvaskit.wasm',
              'assets/AssetManifest.bin', 'assets/AssetManifest.bin.json',
              'assets/FontManifest.json', 'assets/NOTICES'}
-    # Photo directories use an explicit catalogue, not all build leftovers.
+    # Only declared files, not all build leftovers; photos are downloaded in the app.
     pubspec = Path(__file__).resolve().parents[1] / 'pubspec.yaml'
     for match in re.finditer(r'^\s+- (?:asset: )?(assets/[^\s]+)$', pubspec.read_text(encoding='utf-8'), re.M):
         declared = match[1]
         if declared.endswith('/'):
-            if declared != 'assets/photos/':
-                raise ValueError('Asset directory has no explicit manifest: ' + declared)
-            photos = json.loads((root / 'assets/assets/italic/species_photos_v1.json').read_text(encoding='utf-8'))
-            for photo in photos['photos']:
-                asset = photo['asset']
-                if not re.fullmatch(r'assets/photos/[a-f0-9]{24}\.webp', asset):
-                    raise ValueError('Invalid photo asset: ' + asset)
-                paths.add('assets/' + asset)
+            raise ValueError('Asset directory has no explicit manifest: ' + declared)
         else:
             paths.add('assets/' + declared)
     for family in json.loads((root / 'assets/FontManifest.json').read_text(encoding='utf-8')):

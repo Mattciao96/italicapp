@@ -196,7 +196,7 @@ def package(web, runtimes, destination, platform):
             {**descriptor, 'files': records}, ensure_ascii=False, indent=2))
     result = {**descriptor, 'file': str(destination), 'bytes': destination.stat().st_size,
               'sha256': digest(destination.read_bytes()), 'files': len(records) + 1,
-              'originalKeysSha256': digest((web / 'assets/assets/italic/original_keys_v1.json').read_bytes())}
+              'italicDataSha256': digest((web / 'assets/assets/italic/italic-data.zip').read_bytes())}
     destination.with_suffix('.zip.sha256').write_text(result['sha256'] + '  ' + destination.name + '\n', encoding='utf-8')
     destination.with_suffix('.zip.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(result, indent=2), flush=True)

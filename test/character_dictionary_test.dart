@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:italicapp/pages/character_dictionary_page.dart';
@@ -10,12 +9,11 @@ import 'package:italicapp/data/italic_reference_repository.dart';
 import 'package:italicapp/models/character_review.dart';
 import 'package:italicapp/services/physcia_review_engine.dart';
 import 'package:italicapp/pages/character_review_page.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   final dictionary = CharacterDictionary.fromMap(
-    jsonDecode(
-      File('assets/italic/character_dictionary_v3.json').readAsStringSync(),
-    ),
+    jsonDecode(italicAsset('assets/italic/character_dictionary_v3.json')),
   );
   DictionaryCharacter entry(String id) =>
       dictionary.characters.singleWhere((c) => c.id == id);
@@ -113,11 +111,7 @@ void main() {
     expect(hit.quote, contains('0.5-1.5'));
     expect(text.substring(hit.start, hit.end), hit.quote);
     final taxa =
-        (jsonDecode(
-                  File(
-                    'assets/italic/italic_checklist.json',
-                  ).readAsStringSync(),
-                )['taxa']
+        (jsonDecode(italicAsset('assets/italic/italic_checklist.json'))['taxa']
                 as List)
             .cast<Map>();
     final description =
@@ -218,11 +212,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final taxa =
-        (jsonDecode(
-                  File(
-                    'assets/italic/italic_checklist.json',
-                  ).readAsStringSync(),
-                )['taxa']
+        (jsonDecode(italicAsset('assets/italic/italic_checklist.json'))['taxa']
                 as List)
             .cast<Map>();
     final taxon = ItalicTaxon.fromMap(

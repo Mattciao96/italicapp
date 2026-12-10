@@ -75,8 +75,6 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
             self.wfile.write(payload)
-        elif match := re.fullmatch(r'/__italic_photo_atlas__/(italic-atlas-[0-9]{2}\.bin)', urllib.parse.urlsplit(self.path).path):
-            self.serve_atlas_part(match[1])
         elif urllib.parse.urlsplit(self.path).path.endswith('.mp4'):
             self.serve_video()
         else:
@@ -120,30 +118,6 @@ class Handler(SimpleHTTPRequestHandler):
                         break
                     self.wfile.write(chunk)
                     remaining -= len(chunk)
-        except (BrokenPipeError, ConnectionResetError):
-            pass
-
-    def serve_atlas_part(self, name):
-        # The destination and file names are fixed. The app verifies each part
-        # against the hashes bundled in its manifest before saving it.
-        base = 'https://github.com/LucaGrazia0/italicapp/releases/download/atlante-foto-v1/'
-        limit = 6 * 1024 * 1024
-        try:
-            request = urllib.request.Request(base + name, headers={'User-Agent': 'ItalicGoDesktop'})
-            with urllib.request.urlopen(request, timeout=40) as response:
-                data = response.read(limit + 1)
-            if not 0 < len(data) <= limit:
-                raise ValueError('Dimensione parte atlante non valida')
-        except (OSError, ValueError):
-            self.send_error(502, 'Parte atlante non disponibile')
-            return
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/octet-stream')
-        self.send_header('Content-Length', str(len(data)))
-        self.send_header('Cache-Control', 'no-store')
-        self.end_headers()
-        try:
-            self.wfile.write(data)
         except (BrokenPipeError, ConnectionResetError):
             pass
 

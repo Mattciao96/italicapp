@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,36 +13,30 @@ import 'package:italicapp/pages/general_keys_page.dart';
 import 'package:italicapp/pages/reconstructed_key_page.dart';
 import 'package:italicapp/services/reconstructed_key.dart';
 import 'package:italicapp/services/key_prefilter.dart';
+import 'support/italic_assets.dart';
 
 void main() {
+  setUpAll(preloadItalicData);
   late Map raw;
   late List<ItalicTaxon> reference;
   late ReconstructedKey key;
   late CharacterMatrix matrix;
   late ApiTraitsMatrix api;
   setUpAll(() {
-    raw =
-        jsonDecode(File(ReconstructedKey.generalAsset).readAsStringSync())
-            as Map;
+    raw = jsonDecode(italicAsset(ReconstructedKey.generalAsset)) as Map;
     reference =
-        (jsonDecode(
-                  File(
-                    'assets/italic/italic_checklist.json',
-                  ).readAsStringSync(),
-                )['taxa']
+        (jsonDecode(italicAsset('assets/italic/italic_checklist.json'))['taxa']
                 as List)
             .cast<Map>()
             .map((r) => ItalicTaxon.fromMap(Map<String, dynamic>.from(r)))
             .toList();
     key = ReconstructedKey.fromMap(raw, reference);
     matrix = CharacterMatrix.fromMap(
-      jsonDecode(File(CharacterMatrixRepository.asset).readAsStringSync())
-          as Map,
+      jsonDecode(italicAsset(CharacterMatrixRepository.asset)) as Map,
       reference,
     );
     api = ApiTraitsMatrix.fromMap(
-      jsonDecode(File(ItalicApiTraitsRepository.asset).readAsStringSync())
-          as Map,
+      jsonDecode(italicAsset(ItalicApiTraitsRepository.asset)) as Map,
       reference,
     );
   });
@@ -52,24 +45,27 @@ void main() {
   test(
     'Complete checklist coverage is partitioned; extra and unresolved endpoints survive',
     () {
-      expect(key.catalog.length, 3588);
-      expect(key.coveredLocal, 3557);
-      expect(key.unrepresented.length, 31);
-      expect(key.extraTaxa.length, 5);
-      expect(key.candidates(key.root).length, 3562);
-      expect(key.unresolved(key.root).length, 5);
-      expect(key.couplets, 4954);
-      expect(key.occurrences, 4950);
+      expect(key.catalog.length, taxaCount);
+      expect(key.coveredLocal, keyStats.covered);
+      expect(key.unrepresented.length, keyStats.unrepresented);
+      expect(key.extraTaxa.length, keyStats.extra);
+      expect(
+        key.candidates(key.root).length,
+        keyStats.covered + keyStats.extra,
+      );
+      expect(key.unresolved(key.root).length, keyStats.unresolved);
+      expect(key.couplets, keyStats.couplets);
+      expect(key.occurrences, keyStats.paths);
       expect(key.aliases.length, 3);
-      expect(key.nodes['lead_2449']!.terminal, isTrue);
-      expect(key.nodes['lead_2449']!.taxonId, isNull);
+      expect(key.nodes[keyStats.cladoniaGroup]!.terminal, isTrue);
+      expect(key.nodes[keyStats.cladoniaGroup]!.taxonId, isNull);
       expect(key.pathCountFor(3064), 0);
       expect(key.associatedKeys[2863]!.single.url.host, 'dryades.units.it');
     },
   );
 
   test(
-    'Every one of the 4950 terminal paths reaches the exact source occurrence',
+    'Every one of the ${keyStats.paths} terminal paths reaches the exact source occurrence',
     () {
       var count = 0;
       for (final id in key.taxa.keys) {
@@ -83,7 +79,7 @@ void main() {
           count++;
         }
       }
-      expect(count, 4950);
+      expect(count, keyStats.paths);
     },
   );
 
@@ -111,7 +107,10 @@ void main() {
       );
       expect(() => key.forGenus('Lichenothelia'), throwsFormatException);
       final cladonia = key.forGenus('Cladonia');
-      expect(cladonia.unresolved(cladonia.root), contains('lead_2449'));
+      expect(
+        cladonia.unresolved(cladonia.root),
+        contains(keyStats.cladoniaGroup),
+      );
     },
   );
 
@@ -226,7 +225,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('3557 su 3588 taxa locali con percorso'), findsOneWidget);
+    expect(
+      find.text('${keyStats.covered} su $taxaCount taxa locali con percorso'),
+      findsOneWidget,
+    );
     expect(find.text('Caratteri del campione'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('prefilter-growthForm-null')),
@@ -475,7 +477,7 @@ void main() {
           for (final c in n.choices) c.target: ReconstructedStep(n, c),
       };
       final reverse = <ReconstructedStep>[];
-      var current = 'lead_2449';
+      var current = keyStats.cladoniaGroup;
       while (parents[current] != null) {
         final step = parents[current]!;
         reverse.add(step);

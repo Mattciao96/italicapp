@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'scientific_data.dart';
 import 'identification_repository.dart';
 
 /// A published FRIDA textual key, independent from the general Keymaker tree.
@@ -72,7 +72,7 @@ class OriginalKey {
         source != expected ||
         raw['status'] != 'available' ||
         (raw['title'] as String).trim().isEmpty ||
-        raw['license'] != 'CC BY-SA 4.0' ||
+        (raw['license'] as String).trim().isEmpty ||
         DateTime.tryParse(raw['accessedOn'] as String) == null ||
         !RegExp(r'^[a-f0-9]{64}$').hasMatch(raw['sha256'] as String)) {
       throw const FormatException('Fonte della chiave non valida.');
@@ -169,11 +169,12 @@ class OriginalKeyArchive {
   final Set<int> unavailable;
   static Future<OriginalKeyArchive>? _loading;
   static Future<OriginalKeyArchive> load() => _loading ??= _read();
+  static void clearCache() => _loading = null;
   static Future<OriginalKeyArchive> _read() async {
     try {
       return await compute(
         _decodeOriginalKeys,
-        await rootBundle.loadString(asset),
+        await ScientificData.loadString(asset),
       );
     } catch (_) {
       _loading = null;

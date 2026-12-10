@@ -120,9 +120,8 @@ void main() {
           bytes: 1024,
           sha256Hash: '0' * 64,
           dataUrl: Uri.parse(
-            'https://github.com/LucaGrazia0/italicapp/releases/download/test/data.json',
+            'https://italic.units.it/app/data/italic-data-test.zip',
           ),
-          minimumAppBuild: DataUpdates.appBuild,
         );
       await tester.pumpWidget(
         MaterialApp(
@@ -164,7 +163,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('check-data-updates')));
     await tester.pumpAndSettle();
     expect(updates.checks, 2);
-    expect(find.textContaining('Non sono ancora pubblicati'), findsOneWidget);
+    expect(
+      find.textContaining('ITALIC non ha ancora pubblicato'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('The two sharing buttons fit a small phone with enlarged text', (

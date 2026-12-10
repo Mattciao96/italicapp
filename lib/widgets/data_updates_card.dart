@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../data/scientific_data.dart';
 import '../services/data_updates.dart';
 
@@ -50,7 +49,7 @@ class _DataUpdatesCardState extends State<DataUpdatesCard> {
           setState(() {
             release = value;
             message = value == null
-                ? 'Non sono ancora pubblicati nuovi pacchetti per l’app. La copia inclusa resta disponibile offline.'
+                ? 'ITALIC non ha ancora pubblicato pacchetti per l’app. La copia inclusa resta disponibile offline.'
                 : value.revision <= ScientificData.currentRevision
                 ? 'Hai già questa edizione dei dati.'
                 : 'Nuovi dati disponibili: ${value.version} · ${(value.bytes / 1024 / 1024).toStringAsFixed(1)} MB.';
@@ -102,22 +101,12 @@ class _DataUpdatesCardState extends State<DataUpdatesCard> {
           ),
         if (release != null &&
             release!.revision > ScientificData.currentRevision &&
-            release!.minimumAppBuild <= DataUpdates.appBuild)
+            release!.supported)
           FilledButton(
             onPressed: busy ? null : () => run(true),
             child: const Text('Scarica dati offline'),
           ),
-        if (release?.apkUrl != null && release!.appBuild > DataUpdates.appBuild)
-          OutlinedButton(
-            onPressed: busy
-                ? null
-                : () => launchUrl(
-                    release!.apkUrl!,
-                    mode: LaunchMode.externalApplication,
-                  ),
-            child: const Text('Scarica nuovo APK'),
-          ),
-        if (release != null && release!.minimumAppBuild > DataUpdates.appBuild)
+        if (release != null && !release!.supported)
           const Text(
             'Prima di installare questi dati occorre aggiornare l’app.',
           ),
@@ -137,7 +126,7 @@ class _DataUpdatesCardState extends State<DataUpdatesCard> {
             const SizedBox(height: 8),
             Text(ScientificData.currentVersion),
             const Text(
-              'Controlla i pacchetti verificati per checklist, matrice, dizionario e chiavi. Il controllo usa internet; i dati installati funzionano anche offline. Le modifiche sul sito ITALIC diventano disponibili nell’app dopo la preparazione di un nuovo pacchetto.',
+              'ITALIC pubblica circa due volte l’anno un pacchetto con checklist, ecologia, caratteri e chiavi (circa 6 MB). Il controllo usa internet; i dati installati funzionano anche offline.',
             ),
             const SizedBox(height: 12),
             actions,

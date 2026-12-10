@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:italicapp/data/character_matrix_repository.dart';
@@ -11,6 +10,7 @@ import 'package:italicapp/services/character_dictionary.dart';
 import 'package:italicapp/services/key_prefilter.dart';
 import 'package:italicapp/services/reconstructed_key.dart';
 import 'package:italicapp/services/thallus_colour.dart';
+import 'support/italic_assets.dart';
 
 void main() {
   late CharacterDictionary dictionary;
@@ -19,7 +19,7 @@ void main() {
   late ApiTraitsMatrix api;
   setUpAll(() {
     Map read(String name) =>
-        jsonDecode(File('assets/italic/$name.json').readAsStringSync()) as Map;
+        jsonDecode(italicAsset('assets/italic/$name.json')) as Map;
     final reference = (read('italic_checklist')['taxa'] as List)
         .cast<Map>()
         .map((r) => ItalicTaxon.fromMap(Map<String, dynamic>.from(r)))

@@ -91,12 +91,10 @@ i problemi di collegamento della fonte, evidenziati senza correzioni automatiche
 Le illustrazioni online dei bivi non sono incluse in questo archivio; le schede
 locali usano le foto delle specie già disponibili offline.
 
-Lo snapshot `assets/italic/original_keys_v1.json` è separato dagli archivi della
-chiave generale e dalle osservazioni. Si rigenera con
-`python3 tools/import_original_keys.py`; l’HTML sorgente rimane in cache esclusa
-da Git. Il testo viene distribuito con attribuzioni e licenza CC BY-SA 4.0.
-Questa prima edizione dell’archivio originale si aggiorna con una nuova build
-dell’app; non è parte dei precedenti pacchetti di aggiornamento scientifico.
+Le chiavi arrivano dal pacchetto dati ITALIC (`original_keys.json`, vedi
+**Dati ITALIC**): ITALIC le esporta dal proprio database a ogni edizione, con
+attribuzioni e licenza CC BY-SA 4.0, e si aggiornano con il pulsante degli
+aggiornamenti come il resto dei dati.
 
 Con Flutter installato e disponibile nel PATH:
 
@@ -110,24 +108,35 @@ substrato, forma di crescita, fotobionte, strategia riproduttiva e tutte le sei 
 ecologiche. Attivando «Classifica per compatibilità ecologica», i risultati mostrano
 il confronto per ogni criterio. Il punteggio non è una probabilità di identificazione.
 
-## Dati ecologici
+## Dati ITALIC
 
-Lo snapshot contiene 3.588 taxa. L'integrazione del dump ITALIC del 29 settembre 2026
-ha recuperato 7.526 intervalli mancanti per 3.585 taxa, conservando descrizioni,
-sinonimi e i tre taxa più recenti senza corrispondenza nelle tabelle ecologiche.
-Il dump originale contiene anche dati account e rimane fuori dal repository.
+Tutti i dati scientifici arrivano da ITALIC come **pacchetto offline**
+(`assets/italic/italic-data.zip`, circa 6 MB), pubblicato in
+<https://italic.units.it/app/data/> e rigenerato circa due volte l'anno dal
+database ITALIC (`italic/app/build/build.php` sul server). Contiene:
 
-Per ripetere l'integrazione con un dump autorizzato:
+| file | contenuto |
+|---|---|
+| `taxa.json` | taxa, sinonimi, distribuzione, descrizione e note (inglese), codici ecologici, scale, frequenza nelle fasce, i 29 traits di `/api/v2/traits-pa`, foto principale, chiavi associate |
+| `vocab.json` | etichette di codici, scale, fasce, regioni, traits e caratteri |
+| `general_key.json` | la chiave generale ITALIC (key 1692), come `/api/v1/full-key` |
+| `genera.json` | generi, note e chiavi dei generi |
+| `description_characters.json` | caratteri estratti dalle descrizioni (reazioni K/C/KC/P/UV, soredi, isidi, rizine, ciglia), tabella `zapp_description_characters` di ITALIC |
+| `original_keys.json` | le chiavi pubblicate in `?procedure=idkeys` (flore locali e chiavi dei licheni d’Italia): bivi, specie, descrizioni, autori e licenza |
 
-```sh
-python3 tools/import_italic_ecology.py --sql /percorso/italic.sql
-```
+`lib/data/italic_bundle.dart` trasforma il pacchetto, al primo uso e in un isolate,
+negli stessi documenti che i repository leggevano prima (checklist, matrice dei
+traits, matrice dei caratteri, chiave generale ricostruita, chiavi dei generi,
+archivio e catalogo delle chiavi originali).
+Restano asset curati dall'app soltanto `character_dictionary_v3.json`,
+`flavoparmelia_key.json` e `physcia_reconstructed_key_v1.json`.
 
-Lo script legge esclusivamente `ecology1`, `ecology2` e `distribution` senza
-eseguire SQL. Non modifica il dump. La checklist aggiornata si trova in
-`assets/italic/italic_checklist.json`; il rapporto in `reports/ecology_import.json`.
-Conflitti di identità o intervalli non validi bloccano la scrittura dello snapshot.
-Le successive esecuzioni sullo stesso snapshot non aggiungono nuovamente gli intervalli.
+Correzioni e revisioni dei caratteri estratti si fanno in ITALIC (campo `review`
+della tabella: `auto`, `manual`, `confirmed`, `rejected`); l'app non rigenera dati.
+Per aggiornare il pacchetto incluso nell'APK basta copiare l'ultimo
+`italic-data-<versione>.zip` in `assets/italic/italic-data.zip` e aggiornare
+`ScientificData.bundledRevision` e `bundledVersion` (il test
+`test/italic_bundle_test.dart` controlla che coincidano).
 
 Le classi sono indici ITALIC, non valori fisici: il pH non è una misura di laboratorio
 e la distribuzione altitudinale usa classi 1–6, senza convertirle in metri.
@@ -135,7 +144,7 @@ e la distribuzione altitudinale usa classi 1–6, senza convertirle in metri.
 ## Verifica
 
 ```sh
-python3 -m unittest discover -s tools/tests -v
+python3 -m unittest discover -s tools/tests -v   # Physcia e pacchetto web
 flutter analyze
 flutter test
 flutter build web --no-pub --no-wasm-dry-run
@@ -228,11 +237,7 @@ un riavvio. Dopo **Ricomincia**, il percorso già salvato resta intatto finché 
 preme **Rimuovi percorso salvato**. Il salvataggio non assegna un nome o un rango al campione,
 conserva foto e dati GPS e rimane compatibile con osservazioni precedenti.
 
-Per rigenerare esclusivamente l'indice dei collegamenti:
-
-```sh
-python3 tools/import_italic_genus_keys.py --sql /percorso/italic.sql
-```
+L'indice dei collegamenti viene da `genera.json` del pacchetto ITALIC.
 
 Il prototipo usa i dati locali e funziona senza servizi LLM. Per estenderlo ad altri
 generi occorre una revisione dei caratteri e dell'ambito delle descrizioni.
@@ -262,13 +267,10 @@ nelle chiavi. Le reazioni riportano soltanto il segno nella griglia: colori e
 sequenze rimangono nella citazione. La corteccia non specificata non viene
 trasformata in corteccia superiore; K/I non diventa K.
 
-La generazione è locale, deterministica e non usa un LLM o il dump SQL:
-
-```sh
-python3 tools/build_character_matrix.py
-```
-
-Il generatore valida ID, nomi, vocabolari e ogni citazione con i suoi offset.
+L'estrazione è fatta da ITALIC (`italic/app/build/lib/derive_characters.php`,
+port deterministico del vecchio `build_character_matrix.py`) e arriva nel
+pacchetto con citazione e offset; le celle verificate da un esperto in ITALIC
+compaiono come «Verificato da un esperto in ITALIC».
 L'app ricontrolla le fonti: celle non più sostenute dai dati vengono sospese;
 cambi di identità o copertura richiedono la rigenerazione della matrice.
 Le coperture per colonna e i limiti sono in `reports/character_matrix.md`.
@@ -479,19 +481,8 @@ salvate e non alimenta automaticamente la chiave. Zero significa stato non
 selezionato nella fonte; dati mancanti o non interpretabili restano null (`?`).
 Non si deduce l’assenza di un organo da uno zero riferito al suo tipo.
 
-Il file locale è `assets/italic/api_traits_matrix_v2.json`. Le risposte originali,
-la riconciliazione delle identità e il rapporto sono in `reports/italic_api_traits/`.
-La raccolta si riprende dalla cache con:
-
-```sh
-python3 tools/probe_italic_traits_api.py --all --interval 0.25
-python3 tools/probe_italic_traits_api.py --all --offline --write-app-asset
-```
-
-L’intervallo di 0,25 secondi resta sotto le 50 richieste ogni 10 secondi dichiarate
-dall’OpenAPI 1.1.0 verificata per questa raccolta. Le risposte 429 e gli errori
-transitori hanno tentativi limitati. Una nuova raccolta richiede comunque verifica
-delle identità e dei limiti correnti della fonte.
+I valori sono quelli di `/api/v2/traits-pa`, calcolati da ITALIC con lo stesso
+codice e inclusi nel pacchetto offline: non servono più migliaia di chiamate API.
 
 Il gruppo **Riproduzione** riporta «soredi o strutture simili» per 516 taxa e
 «isidi o strutture simili» per 130. Si usano i codici ecologici `A.s`, `S-A.s`
@@ -699,33 +690,16 @@ presentate in schede con conteggi, il totale resta in alto e dopo una scelta,
 Indietro o Annulla il bivio corrente torna in vista.
 
 In **Impostazioni → Aggiornamenti ITALIC**, **Controlla aggiornamenti** legge
-il manifesto della release GitHub più recente. **Scarica dati offline** verifica
-dimensione, SHA-256, struttura e coerenza dei singoli archivi prima di attivare
-l’intero pacchetto in una transazione. Se il download fallisce resta attiva
-l’edizione precedente. Il pacchetto contiene soltanto gli otto archivi
-scientifici; diario, foto e revisioni sono conservati nel loro archivio separato.
-Le edizioni delle chiavi già usate vengono archiviate localmente, e i percorsi
-salvati si riaprono con l’edizione originaria. L’aggiornamento dell’APK rimane
-separato e può essere proposto tramite un collegamento alla nuova versione.
+<https://italic.units.it/app/data/manifest.json>. **Scarica dati offline** verifica
+dimensione e SHA-256 dello zip, la revisione e la coerenza di tutti i documenti
+derivati (anche con la chiave Physcia curata) prima di attivarlo. Se il download
+fallisce resta attiva l'edizione precedente. Ogni edizione è salvata una sola volta,
+come zip; diario, foto e revisioni sono in un archivio separato. I percorsi salvati
+si riaprono con l'edizione originaria, comprese quelle delle versioni precedenti
+dell'app. Un manifesto con `format` più recente chiede di aggiornare l'app.
 
-Le modifiche del sito ITALIC non si trasformano automaticamente in una nuova
-release dell’app: prima occorre acquisire, verificare e impacchettare dati e
-chiavi coerenti. Per preparare un pacchetto, senza pubblicarlo:
-
-```sh
-python3 tools/prepare_data_update.py --revision 2026110301 --version 0.8.6 \
-  --output dist/data-update-0.8.6 \
-  --release-url https://github.com/LucaGrazia0/italicapp/releases/download/v0.8.6
-```
-
-Le edizioni successive devono avere una revisione numerica crescente. Pubblicare
-`italicapp-data.json` e `italicapp-data-manifest.json`, insieme all’APK se presente,
-come allegati della stessa release GitHub accessibile pubblicamente. Il manifesto
-limita i dati all’app compatibile (build minima 19). La repository GitHub è privata: gli allegati delle Release si scaricano da GitHub
-con un account autorizzato. Il pulsante nell’app interroga il canale pubblico e
-non può vedere le Release private (GitHub risponde 404). Per distribuire futuri
-aggiornamenti direttamente nell’app occorre un canale accessibile ai dispositivi
-o un sistema di autenticazione dedicato; non inserire credenziali GitHub nell’APK.
+La foto principale di ogni taxon (WebP, circa 30 KB) è mostrata nella scheda ITALIC
+con autore e licenza; richiede una connessione.
 
 Verifica 0.8.6: 169 test Flutter superati e analisi senza rilievi. Inclusi test
 su filtro effettivo dei rami, conflitti, scorrimento su telefono, aggiornamento
@@ -808,37 +782,19 @@ JSON affiancato. Lo script `tools/estimate_species_photos.py` non scarica corpi
 immagine e non modifica gli asset dell'app.
 
 
-## Foto delle specie offline · versione 0.8.10
+## Foto delle specie offline
 
-Le schede ITALIC e l’esito della chiave generale mostrano la prima fotografia della
-corrispondente scheda DoLichens, con ingrandimento locale e collegamento alla fonte.
-Il catalogo `assets/italic/species_photos_v1.json` associa ogni immagine all’ID
-ITALIC e al nome scientifico controllato nella pagina sorgente. Una modifica del
-nome negli aggiornamenti scientifici sospende l’associazione fotografica, senza
-riutilizzare la foto di un altro taxon. Gli otto archivi scientifici e il diario
-non vengono riscritti da questa integrazione.
-
-Le foto sono incluse nell’APK in WebP, con lato maggiore massimo di 960 pixel,
-senza ingrandire immagini piccole o ritagliare tavole composte. La compressione
-usa qualità encoder 82 (78 per file più grandi), mantenendo i crediti originali
-nel catalogo e nella scheda. Gli originali e i metadati intermedi restano nella
-cache ignorata da Git. Se un originale supera 8 MB, viene usata la miniatura
-ITALIC della stessa prima foto; un file non disponibile o un’identità discordante
-rimangono esplicitamente senza foto offline. Il rapporto di copertura è in
-`reports/species_photos/offline-build-0.8.10.json`.
-
-Per ripetere l’importazione riprendibile (richiede Pillow con WebP e connessione):
-
-```sh
-python3 tools/build_species_photos.py --workers 4
-```
-
-Nell’APK non serve preparare un ulteriore download fotografico. Sul web,
-**Prepara uso offline** verifica anche catalogo e immagini. I pulsanti alle
-pagine esterne richiedono internet. Le foto di questa prima versione si
-aggiornano con l’APK; il pulsante degli aggiornamenti scientifici continua a
-riguardare i suoi otto archivi, senza sostituire diario o foto di osservazioni.
-
+Le schede ITALIC e gli esiti delle chiavi mostrano la foto principale del taxon in
+ITALIC, con autore e licenza. Senza download la foto arriva dalla rete; per l'uso
+sul campo **Impostazioni → Atlante fotografico offline** scarica il pacchetto
+di foto che ITALIC pubblica con ogni edizione dei dati (un WebP di 320 px per
+taxon, circa 50 MB, annunciato in
+<https://italic.units.it/app/data/manifest.json>). Il pacchetto è verificato con
+dimensione e SHA-256 del manifest e sostituisce le foto precedenti solo a
+download completo; «Interrompi» non lascia file parziali. Le foto sono salvate in
+`lib/data/photo_store*.dart`: file dell'app su Android, cache dell'app su iOS
+(esclusa dal backup iCloud), IndexedDB sul web. All'avvio vengono cancellate le
+parti dell'atlante GitHub delle versioni fino alla 0.8.25.
 
 ## Autore e licenze
 
@@ -853,17 +809,13 @@ impostazioni rende disponibili autore, testo MIT e avvisi anche offline.
 
 Nella schermata **ITALIC**, accanto a **Chiavi di determinazione**, sono disponibili
 tre accessi diretti: **Chiavi per genere**, **Flore locali** (4 chiavi),
-**Chiavi dei licheni d’Italia** (149 chiavi). Ognuno apre subito il gruppo corrispondente.
-Il catalogo delle sezioni pubblicate è `assets/italic/original_key_catalog_v1.json`.
-Le copie testuali con i bivi numerati sono in `assets/italic/original_keys_v1.json`;
-le voci che condividono la stessa chiave puntano a un unico archivio.
-Le illustrazioni proprie dei bivi sul sito non sono incluse in queste copie.
+**Chiavi dei licheni d’Italia**. Ognuno apre subito il gruppo corrispondente.
+Catalogo (`original_key_catalog_v1.json`) e archivio dei bivi
+(`original_keys_v1.json`) sono ricavati in memoria dal pacchetto dati ITALIC; le
+voci che condividono la stessa chiave puntano a un unico archivio, e una chiave
+collegata a un genere ma assente dal pacchetto è segnalata come non disponibile.
+Le illustrazioni proprie dei bivi sul sito non sono incluse.
 Le anomalie dei collegamenti presenti nella fonte vengono segnalate senza
 inventare passaggi; le specie fuori dalla checklist locale mantengono il proprio
 nome originale senza essere associate arbitrariamente a un taxon italiano.
-
-Per aggiornare solo le chiavi mancanti preservando quelle già archiviate:
-`python3 tools/import_original_keys.py --ids 51 241 9707 16845 --multi-form-ids 241 --merge`.
-L’importazione segue i collegamenti pubblici in una sessione isolata per chiave;
-conserva HTML, impronte SHA-256, titolo, crediti e data di acquisizione.
 Fonte del catalogo: <https://italic.units.it/?procedure=idkeys>.

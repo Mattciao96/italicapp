@@ -75,6 +75,7 @@ class CharacterCell {
       : manualReview?.statusLabel ??
             switch (review) {
               'structured_source' => 'Trascritto da dati strutturati ITALIC',
+              'expert_confirmed' => 'Verificato da un esperto in ITALIC',
               'needs_expert_review' =>
                 'Codifica manuale del pilota · da revisionare',
               _ => 'Estrazione automatica · da revisionare',
